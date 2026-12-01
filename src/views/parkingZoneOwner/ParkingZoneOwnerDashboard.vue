@@ -102,13 +102,12 @@ const setupRealTimeAvailability = async () => {
       echoChannel = null;
     }
     echoChannel = echo.private(channelName);
+    // Parking record changes are broadcast under the same event name but carry
+    // no counts; only payloads with an occupied count update the figure.
     echoChannel.listen(".parking.updated", (payload) => {
-      let occupiedCount = 0;
-      if (typeof payload === "object" && payload !== null) {
-        if ("occupied" in payload) occupiedCount = Number(payload.occupied) || 0;
-        else if ("data" in payload && typeof payload.data === "object") occupiedCount = Number(payload.data.occupied) || 0;
-      }
-      availability.value = occupiedCount;
+      const counts = payload?.occupied !== undefined ? payload : payload?.data;
+      if (counts?.occupied === undefined) return;
+      availability.value = Number(counts.occupied) || 0;
     });
   } catch (error) {
     console.error("Error subscribing to real-time availability:", error);
