@@ -60,11 +60,13 @@
 <script setup>
 import { computed, onMounted, ref } from "vue";
 import useAuth from "../../scripts/auth";
+import { useParkingZone } from "../../scripts/parkingZone";
 import { InputText, Message, useToast } from "primevue";
 import api from "../../boot/api";
 
 const toast = useToast();
 const { user } = useAuth();
+const { selectedZoneId } = useParkingZone();
 
 const loading = ref(true);
 const submitting = ref(false);
@@ -99,7 +101,7 @@ const prefillFromAccount = (details) => {
 const submit = async () => {
   submitting.value = true;
   try {
-    const { data } = await api.post("onboarding/initiate", { ...form.value });
+    const { data } = await api.post("onboarding/initiate", { ...form.value, parking_zone_id: selectedZoneId.value });
     toast.add({ severity: data.success ? "success" : "error", summary: data.success ? "Success" : "Error", detail: data.message, life: 3000 });
     if (data.success) {
       await getAccount();
@@ -121,7 +123,7 @@ const getAccount = async () => {
   try {
     const { data } = await api.get("parking-zone/account", {
       params: {
-        parking_zone_id: user.value?.parking_zone_owned?.id,
+        parking_zone_id: selectedZoneId.value,
       },
     });
     account.value = data.account ?? null;

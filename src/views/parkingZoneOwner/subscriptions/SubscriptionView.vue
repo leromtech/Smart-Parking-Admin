@@ -100,11 +100,11 @@
 import { computed, onMounted, ref } from 'vue';
 import api from '../../../boot/api';
 import create from './SubscriptionCreate.vue';
-import useAuth from '../../../scripts/auth';
+import { useParkingZone } from '../../../scripts/parkingZone';
 import { useToast } from 'primevue';
 import { humanizeString } from '../../../scripts/utils';
 
-const { user } = useAuth();
+const { selectedZoneId } = useParkingZone();
 const toast = useToast();
 
 const createDialogOpen = ref(false);
@@ -120,9 +120,7 @@ const pending = ref([]);
 const pendingPagination = ref({ per_page: 10, total: 0, page: 1 });
 const allPagination = ref({ per_page: 10, total: 0, page: 1 });
 
-const parkingZoneId = computed(() => {
-    return user.value?.parkingZoneOwned?.id ?? user.value?.parking_zone_owned?.id ?? null;
-});
+const parkingZoneId = computed(() => selectedZoneId.value);
 
 const fetchPending = async (pageParams) => {
     if (pageParams) {

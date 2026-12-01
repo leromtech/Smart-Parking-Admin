@@ -75,10 +75,8 @@ import dInput from '../../../components/common/d-input.vue';
 import api from '../../../boot/api';
 import { useParkingZone } from '../../../scripts/parkingZone';
 import { useToast } from 'primevue';
-import useAuth from '../../../scripts/auth';
 
-const { addManager: addManagerToZone, refresh, getParkingZone } = useParkingZone()
-const { user } = useAuth()
+const { addManager: addManagerToZone, refresh, getParkingZone, selectedZoneId } = useParkingZone()
 
 const toast = useToast()
 
@@ -100,7 +98,7 @@ const submit = async () => {
         fd.append('name', form.value.name)
         fd.append('phone', form.value.phone)
         fd.append('email', form.value.email)
-        fd.append('parking_zone_id', user.value.parking_zone_owned.id)
+        fd.append('parking_zone_id', selectedZoneId.value)
         const { data } = await api.post('manager/create', fd)
 
         if (data.success) {

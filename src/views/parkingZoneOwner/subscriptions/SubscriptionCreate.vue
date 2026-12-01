@@ -53,10 +53,10 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import api from '../../../boot/api';
-import useAuth from '../../../scripts/auth';
+import { useParkingZone } from '../../../scripts/parkingZone';
 import { useToast } from 'primevue';
 
-const { user } = useAuth();
+const { selectedZoneId } = useParkingZone();
 const toast = useToast();
 
 const emit = defineEmits(['save']);
@@ -80,9 +80,7 @@ const hasContractTenure = computed(() => {
     return Boolean(selectedUser.value?.contract_start_date && selectedUser.value?.contract_end_date);
 });
 
-const parkingZoneId = computed(() => {
-    return user.value?.parkingZoneOwned?.id ?? user.value?.parking_zone_owned?.id ?? null;
-});
+const parkingZoneId = computed(() => selectedZoneId.value);
 
 const parseMonth = (value) => {
     const [y, m] = String(value).split('-').map(Number);

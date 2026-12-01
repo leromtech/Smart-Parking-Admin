@@ -101,12 +101,12 @@
 import { onMounted, ref, watch, computed } from 'vue';
 import api from '../../../boot/api';
 import create from './SubscriptionRatesCreate.vue';
-import useAuth from '../../../scripts/auth';
+import { useParkingZone } from '../../../scripts/parkingZone';
 import { normalizeTimestamp, humanizeString, debounce } from '../../../scripts/utils';
 import { useToast } from 'primevue';
 import useSubscriptionsEnabled from '../../../scripts/parkingZoneOwner/subscriptionsEnabled';
 
-const { user } = useAuth()
+const { selectedZoneId } = useParkingZone();
 const toast = useToast();
 
 const {
@@ -119,7 +119,7 @@ const {
 
 const toggleSubscriptionsEnabled = async (enabled) => {
     try {
-        const data = await updateSubscriptionsEnabled(user.value.parking_zone_owned.id, enabled)
+        const data = await updateSubscriptionsEnabled(selectedZoneId.value, enabled)
         toast.add({
             severity: data?.success ? 'success' : 'error',
             summary: data?.success ? 'Success' : 'Error',
@@ -164,11 +164,11 @@ const fetchSubscriptionRates = async (pageParams = null) => {
             }
         }
 
-        const { data } = await api.get(`parking-zone/${user.value.parking_zone_owned.id}/subscription-rates`, {
+        const { data } = await api.get(`parking-zone/${selectedZoneId.value}/subscription-rates`, {
             params: {
                 page: pagination.value.page,
                 per_page: pagination.value.per_page,
-                parking_zone_id: user.value.parking_zone_owned.id,
+                parking_zone_id: selectedZoneId.value,
                 search: search.value
             }
         })
@@ -218,7 +218,7 @@ const initiateDelete = (id) => {
 
 const confirmDelete = async () => {
     try {
-        await api.delete(`parking-zone/${user.value.parking_zone_owned.id}/subscription-rates/${selectedSubscriptionId.value}`)
+        await api.delete(`parking-zone/${selectedZoneId.value}/subscription-rates/${selectedSubscriptionId.value}`)
         deleteDialogOpen.value = false
         selectedSubscriptionId.value = null
         await fetchSubscriptionRates() // Refresh data after delete
@@ -240,7 +240,7 @@ const confirmDelete = async () => {
 }
 
 onMounted(async () => {
-    getSubscriptionsEnabled(user.value.parking_zone_owned.id).catch(() => {
+    getSubscriptionsEnabled(selectedZoneId.value).catch(() => {
         toast.add({
             severity: 'error',
             summary: 'Error',

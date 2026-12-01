@@ -57,9 +57,11 @@ import { useToast } from 'primevue'
 import { onMounted, ref } from 'vue'
 import api from '../../../boot/api'
 import useAuth from '../../../scripts/auth'
+import { useParkingZone } from '../../../scripts/parkingZone'
 
 const toast = useToast()
 const { user } = useAuth()
+const { selectedZoneId, ownedZones } = useParkingZone()
 
 const rows = ref([])
 const loading = ref(false)
@@ -75,7 +77,11 @@ const getAllFreeParkingList = async () => {
     loading.value = true
     try {
         const { data } = await api.get('free-parking', { params: { user_id: user.value.id } })
-        rows.value = Array.isArray(data) ? data : []
+        // The API lists the owner's grants in every zone; show the chosen zone's.
+        const grants = Array.isArray(data) ? data : []
+        rows.value = ownedZones.value.length > 1
+            ? grants.filter((grant) => grant.parking_zone_id === selectedZoneId.value)
+            : grants
     } catch (error) {
         toast.add({
             severity: 'error',

@@ -83,7 +83,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
-import useAuth from "../../scripts/auth";
+import { useParkingZone } from "../../scripts/parkingZone";
 import { useToast } from "primevue";
 import useLongParkingAlert from "../../scripts/parkingZoneOwner/longParkingAlert";
 
@@ -92,7 +92,7 @@ const MAX_HOURS = MAX_MINUTES / 60;
 const DEFAULT_MINUTES = 240;
 
 const toast = useToast();
-const { user } = useAuth();
+const { selectedZoneId } = useParkingZone();
 
 const { alertMinutes, loading, saving, getLongParkingAlert, updateLongParkingAlert } =
   useLongParkingAlert();
@@ -102,7 +102,7 @@ const hours = ref(0);
 const minutes = ref(0);
 const submitError = ref(null);
 
-const parkingZoneId = computed(() => user.value?.parking_zone_owned?.id ?? null);
+const parkingZoneId = computed(() => selectedZoneId.value);
 
 const applyMinutes = (total) => {
   enabled.value = total !== null;
