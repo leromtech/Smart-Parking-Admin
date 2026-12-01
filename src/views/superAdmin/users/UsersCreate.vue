@@ -29,6 +29,18 @@
           class="p-3 border-2 w-[400px] rounded-md bg-neutral-100"
           v-model="form.phone" />
       </div>
+      <div v-if="!isEditing" class="flex flex-col w-full gap-2 mt-8">
+        <label for="password" class="font-semibold">PASSWORD</label>
+        <Password
+          inputId="password"
+          v-model="form.password"
+          required
+          :feedback="false"
+          toggleMask
+          autocomplete="new-password"
+          placeholder="At least 8 characters"
+          inputClass="p-3 border-2 w-[400px] rounded-md bg-neutral-100" />
+      </div>
       <div class="flex flex-col w-full gap-2 mt-8">
         <label for="role" class="font-semibold">ROLE</label>
         <Select
@@ -98,7 +110,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import api from "../../../boot/api";
 import { fetchAllParkingZones } from "../../../scripts/admin";
 import useUsers from "../../../scripts/admin/users";
@@ -122,6 +134,10 @@ const form = ref({
 });
 
 const parkingZones = ref([]);
+
+const isEditing = computed(() => form.value.id !== null && form.value.id !== undefined && form.value.id !== "");
+
+const minimumPasswordLength = 8;
 
 const roleOptions = [
   { label: "Customer", value: "customer" },
@@ -173,8 +189,12 @@ const submit = async () => {
     fd.append("contract_start_date", toDateInput(form.value.contractStartDate));
     fd.append("contract_end_date", toDateInput(form.value.contractEndDate));
 
-    if (form.value.id == null && form.value.id == undefined) {
-      fd.append("password", "password");
+    if (create) {
+      if (form.value.password.length < minimumPasswordLength) {
+        message.value = `The password must be at least ${minimumPasswordLength} characters.`;
+        return;
+      }
+      fd.append("password", form.value.password);
     }
     fd.append("role", form.value.role);
     if (form.value.role) {
@@ -192,12 +212,12 @@ const submit = async () => {
     });
     emit("success");
   } catch (error) {
-    message.value = error.response.data.message;
+    message.value = error.response?.data?.message;
     toast.add({
       severity: "error",
       closable: true,
-      summary: "Success",
-      detail: `Failed to ${create ? "add" : "update"} user`,
+      summary: "Error",
+      detail: message.value || `Failed to ${create ? "add" : "update"} user`,
       life: 3000,
     });
     emit("error");
