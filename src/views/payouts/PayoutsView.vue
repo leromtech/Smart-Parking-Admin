@@ -171,6 +171,7 @@ import { useToast } from 'primevue/usetoast';
 import api from '../../boot/api';
 import useAuth from '../../scripts/auth';
 import { useParkingZone } from '../../scripts/parkingZone';
+import { loadSuperAdminZones, toDateString } from '../../scripts/payoutFilters';
 
 const route = useRoute();
 const toast = useToast();
@@ -243,12 +244,6 @@ const paidBy = (payment) => {
     return '-';
 };
 
-const toDateString = (date) => {
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${date.getFullYear()}-${month}-${day}`;
-};
-
 const buildParams = () => {
     const params = {
         'pagination[page]': pagination.value.page,
@@ -310,18 +305,9 @@ const clearFilters = () => {
     return applyFilters();
 };
 
-const loadSuperAdminZones = async () => {
-    try {
-        const { data } = await api.get('parking-zones', { params: { pagination: { page: 1, per_page: 100 } } });
-        superAdminZones.value = data.parking_zones.data;
-    } catch (error) {
-        toast.add({ severity: 'error', summary: 'Error', detail: 'Could not load parking zones.', life: 4000 });
-    }
-};
-
 onMounted(async () => {
     if (isSuperAdmin.value) {
-        loadSuperAdminZones();
+        loadSuperAdminZones(superAdminZones, toast);
     } else {
         filters.parking_zone_id = selectedZoneId.value;
     }

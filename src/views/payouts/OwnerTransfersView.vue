@@ -43,7 +43,7 @@
                     />
                 </div>
                 <div class="flex flex-row gap-2 justify-end">
-                    <Button label="Apply Filters" severity="info" :loading="loading" @click="loadTransfers" />
+                    <Button label="Apply Filters" severity="info" :loading="loading" @click="applyFilters" />
                     <Button label="Clear Filters" severity="secondary" outlined @click="clearFilters" />
                 </div>
             </div>
@@ -54,11 +54,15 @@
                 :value="transfers"
                 :loading="loading"
                 dataKey="id"
+                lazy
                 paginator
-                :rows="15"
-                :rowsPerPageOptions="[10, 15, 25, 50]"
+                :rows="pagination.per_page"
+                :first="(pagination.page - 1) * pagination.per_page"
+                :totalRecords="pagination.total"
+                :rowsPerPageOptions="[10, 25, 50, 100]"
                 tableStyle="min-width: 60rem"
                 selectionMode="single"
+                @page="onPage"
                 @row-click="openTransfer"
             >
                 <template #empty>
@@ -108,6 +112,7 @@ import { useToast } from 'primevue/usetoast';
 import api from '../../boot/api';
 import useAuth from '../../scripts/auth';
 import { useParkingZone } from '../../scripts/parkingZone';
+import { loadSuperAdminZones, toDateString } from '../../scripts/payoutFilters';
 
 const router = useRouter();
 const toast = useToast();
@@ -122,6 +127,7 @@ const loading = ref(false);
 const transfers = ref([]);
 const superAdminZones = ref([]);
 const dateRange = ref(null);
+const pagination = ref({ page: 1, per_page: 25, total: 0 });
 const filters = reactive({ parking_zone_id: null, status: null });
 
 const zoneOptions = computed(() => (isSuperAdmin.value ? superAdminZones.value : ownedZones.value));
@@ -135,16 +141,13 @@ const statusOptions = [
 const statusSeverity = (status) =>
     ({ pending: 'warn', processed: 'success', failed: 'danger', held: 'danger' })[status] ?? 'secondary';
 
-const toDateString = (date) => {
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${date.getFullYear()}-${month}-${day}`;
-};
-
 const loadTransfers = async () => {
     loading.value = true;
     try {
-        const params = {};
+        const params = {
+            'pagination[page]': pagination.value.page,
+            'pagination[per_page]': pagination.value.per_page,
+        };
         Object.entries(filters).forEach(([key, value]) => {
             if (value !== null && value !== '') {
                 params[key] = value;
@@ -155,7 +158,8 @@ const loadTransfers = async () => {
             params.to = toDateString(dateRange.value[1] ?? dateRange.value[0]);
         }
         const { data } = await api.get('payouts/transfers', { params });
-        transfers.value = data.data ?? data;
+        transfers.value = data.data;
+        pagination.value = { page: data.current_page, per_page: data.per_page, total: data.total };
     } catch (error) {
         toast.add({
             severity: 'error',
@@ -168,29 +172,31 @@ const loadTransfers = async () => {
     }
 };
 
+const applyFilters = () => {
+    pagination.value.page = 1;
+    return loadTransfers();
+};
+
+const onPage = (event) => {
+    pagination.value.page = event.page + 1;
+    pagination.value.per_page = event.rows;
+    return loadTransfers();
+};
+
 const clearFilters = () => {
     filters.status = null;
     filters.parking_zone_id = isSuperAdmin.value ? null : selectedZoneId.value;
     dateRange.value = null;
-    return loadTransfers();
+    return applyFilters();
 };
 
 const openTransfer = (event) => {
     router.push({ path: payoutsPath.value, query: { owner_transfer_id: event.data.id } });
 };
 
-const loadSuperAdminZones = async () => {
-    try {
-        const { data } = await api.get('parking-zones', { params: { pagination: { page: 1, per_page: 100 } } });
-        superAdminZones.value = data.parking_zones.data;
-    } catch (error) {
-        toast.add({ severity: 'error', summary: 'Error', detail: 'Could not load parking zones.', life: 4000 });
-    }
-};
-
 onMounted(async () => {
     if (isSuperAdmin.value) {
-        loadSuperAdminZones();
+        loadSuperAdminZones(superAdminZones, toast);
     } else {
         filters.parking_zone_id = selectedZoneId.value;
     }
