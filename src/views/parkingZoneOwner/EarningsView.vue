@@ -48,10 +48,7 @@
                 </div>
 
                 <div class="flex flex-row items-center justify-between w-full">
-                    <div class="flex flex-col items-start">
-                        <span class="font-semibold">Settlement Status</span>
-                        <span>{{ status }}</span>
-                    </div>
+                    <div></div>
                     <div class="flex gap-2">
                         <Button label="Apply Filters" severity="info" @click="getEarnings" />
                         <Button label="Clear Filters" severity="secondary" outlined @click="clearFilters" />
@@ -173,7 +170,6 @@ const showAdvancedFilters = ref(false)
 const earningsChart = ref(null);
 let chartInstance = null;
 
-const status = ref('')
 
 const statusOptions = ref([
     { label: 'All', value: '' },
@@ -361,7 +357,6 @@ const getEarnings = async () => {
             }
         }
 
-        status.value = data.status || 'Unsettled';
         commissionRate.value = data.commission_rate || 0;
 
         // API returns totals as object with booking, parking, and grand_total

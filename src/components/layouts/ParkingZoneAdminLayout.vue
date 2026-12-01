@@ -103,6 +103,16 @@ const menuItems = ref([
         icon: "pi pi-chart-line",
       },
       {
+        label: "Payouts",
+        route: "/parking-zone/payouts",
+        icon: "pi pi-money-bill",
+      },
+      {
+        label: "Payout Transfers",
+        route: "/parking-zone/payout-transfers",
+        icon: "pi pi-send",
+      },
+      {
         label: "Closed Days",
         route: "/parking-zone/closed-days",
         icon: "pi pi-ban",
