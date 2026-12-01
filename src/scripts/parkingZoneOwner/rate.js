@@ -43,6 +43,7 @@ const intervalForm = ref({
 
 const reset = () => {
   currentlyEditing.value = null;
+  timingToggle.value = false;
   ratePolicyForm.value = {
     rate_id: null,
     vehicle_type: null,
@@ -68,7 +69,8 @@ const editRatePolicy = (rate) => {
     rate.vehicle_type?.id ?? rate.vehicle_type;
   ratePolicyForm.value.from = parseTimeToDate(rate.from) ?? null;
   ratePolicyForm.value.to = parseTimeToDate(rate.to) ?? null;
-  timingToggle.value = rate.from === "" && rate.to === "";
+  // Keep the rate's time window on save; the API returns null when it has none.
+  timingToggle.value = Boolean(ratePolicyForm.value.from && ratePolicyForm.value.to);
 };
 
 const addInterval = (rate_id, parking_zone_id) => {
