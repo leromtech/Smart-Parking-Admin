@@ -206,9 +206,13 @@ const typeOptions = [
 ];
 const methodOptions = [
     { label: 'Razorpay', value: 'rzp' },
+    { label: 'UPI at gate', value: 'upi' },
+    { label: 'Card at gate', value: 'card' },
     { label: 'Park Coins', value: 'park_coins' },
     { label: 'Cash', value: 'cash' },
 ];
+// Rows saved without a method are Razorpay payments, and the older 'wallet' rows are park coins.
+const methodAliases = { wallet: 'park_coins' };
 const statusOptions = [
     { label: 'Pending', value: 'pending' },
     { label: 'Processed', value: 'processed' },
@@ -222,7 +226,10 @@ const payoutMethodOptions = [
     { label: 'Cash', value: 'cash' },
 ];
 
-const methodLabel = (value) => methodOptions.find((option) => option.value === value)?.label ?? value ?? '-';
+const methodLabel = (value) => {
+    const method = value ? (methodAliases[value] ?? value) : 'rzp';
+    return methodOptions.find((option) => option.value === method)?.label ?? value;
+};
 const statusLabel = (value) => statusOptions.find((option) => option.value === value)?.label ?? value;
 const statusSeverity = (status) =>
     ({ pending: 'warn', processed: 'success', failed: 'danger', held: 'danger', not_applicable: 'secondary' })[status] ??

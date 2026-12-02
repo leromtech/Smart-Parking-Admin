@@ -201,11 +201,11 @@ const paymentStatusOptions = ref([
 ])
 const paymentMethodOptions = ref([
     { label: 'All Methods', value: '' },
-    { label: 'Wallet', value: 'wallet' },
+    { label: 'Park Coins', value: 'park_coins' },
     { label: 'UPI', value: 'upi' },
     { label: 'Cash', value: 'cash' },
     { label: 'Card', value: 'card' },
-    { label: 'Razorpay', value: 'razorpay' },
+    { label: 'Razorpay', value: 'rzp' },
 ])
 
 const showParkingStatusFilter = computed(() => filters.value.payable_type !== 'booking')
