@@ -66,12 +66,12 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
-import useAuth from "../../scripts/auth";
+import { useParkingZone } from "../../scripts/parkingZone";
 import { useToast } from "primevue";
 import useBookableVehicleTypes from "../../scripts/parkingZoneOwner/bookableVehicleTypes";
 
 const toast = useToast();
-const { user } = useAuth();
+const { selectedZoneId } = useParkingZone();
 
 const {
   vehicleTypes,
@@ -84,7 +84,7 @@ const {
 
 const submitError = ref(null);
 
-const parkingZoneId = computed(() => user.value?.parking_zone_owned?.id ?? null);
+const parkingZoneId = computed(() => selectedZoneId.value);
 
 const setType = (id, checked) => {
   if (checked) {

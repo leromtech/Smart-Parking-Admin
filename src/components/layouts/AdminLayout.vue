@@ -446,7 +446,8 @@
       <!-- ===== Main Content ===== -->
       <main id="main-content" class="flex-1 overflow-auto bg-surface-50 dark:bg-surface-900" role="main">
         <div class="p-4 lg:p-6 animate-fade-in-up">
-          <router-view />
+          <slot name="toolbar" />
+          <router-view :key="viewKey ?? undefined" />
         </div>
       </main>
     </div>
@@ -461,6 +462,8 @@ const props = defineProps({
   title: { type: String, required: true },
   subtitle: { type: String, default: "" },
   menuItems: { type: Array, required: true },
+  // Changing it remounts the current page, e.g. when an owner switches zone.
+  viewKey: { type: [String, Number], default: null },
 });
 
 const emit = defineEmits(["logout"]);

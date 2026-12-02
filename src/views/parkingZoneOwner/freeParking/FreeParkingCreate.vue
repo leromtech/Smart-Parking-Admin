@@ -47,10 +47,12 @@ import { useToast } from 'primevue'
 import api from '../../../boot/api'
 import { onMounted, ref, watch } from 'vue'
 import { primaryRole } from '../../../scripts/roles'
+import { useParkingZone } from '../../../scripts/parkingZone'
 
 const emit = defineEmits(['save'])
 
 const toast = useToast()
+const { selectedZoneId } = useParkingZone()
 
 const rows = ref([])
 
@@ -99,6 +101,7 @@ const submit = async (userId) => {
         form.value.user_id = userId
         const formData = new FormData()
         formData.append('user_id', userId)
+        formData.append('parking_zone_id', selectedZoneId.value)
 
         console.log('Submitting form with user ID:', userId)
 

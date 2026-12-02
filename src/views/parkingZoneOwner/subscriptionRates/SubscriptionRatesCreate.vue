@@ -44,14 +44,14 @@
 <script setup>
 import { onMounted, ref, watch } from 'vue';
 import api from '../../../boot/api';
-import useAuth from '../../../scripts/auth';
+import { useParkingZone } from '../../../scripts/parkingZone';
 import { useToast } from 'primevue';
 
 const intervals = [
     'day', 'week', 'month', 'year'
 ]
 
-const { user } = useAuth()
+const { selectedZoneId } = useParkingZone();
 
 const toast = useToast()
 
@@ -122,16 +122,16 @@ const submit = async () => {
         fd.append('duration', form.value.duration)
         fd.append('interval', form.value.interval)
         fd.append('is_active', form.value.is_active)
-        fd.append('parking_zone_id', user.value.parking_zone_owned.id)
+        fd.append('parking_zone_id', selectedZoneId.value)
 
         let response
         if (isEditing.value) {
             // Update existing subscription rate
             fd.append('_method', 'PUT')
-            response = await api.post(`parking-zone/${user.value.parking_zone_owned.id}/subscription-rates/${props.editData.id}`, fd)
+            response = await api.post(`parking-zone/${selectedZoneId.value}/subscription-rates/${props.editData.id}`, fd)
         } else {
             // Create new subscription rate
-            response = await api.post(`parking-zone/${user.value.parking_zone_owned.id}/subscription-rates`, fd)
+            response = await api.post(`parking-zone/${selectedZoneId.value}/subscription-rates`, fd)
         }
 
         const { data } = response

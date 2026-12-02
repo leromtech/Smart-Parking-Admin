@@ -66,7 +66,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
-import useAuth from "../../scripts/auth";
+import { useParkingZone } from "../../scripts/parkingZone";
 import { useToast } from "primevue";
 import useDriverInstructions from "../../scripts/parkingZoneOwner/driverInstructions";
 
@@ -76,7 +76,7 @@ const placeholder =
   "1. Do not lock steering wheels.\n2. Leave the handbrake on.\n3. Keep windows rolled up.";
 
 const toast = useToast();
-const { user } = useAuth();
+const { selectedZoneId } = useParkingZone();
 
 const {
   driverInstructions,
@@ -88,7 +88,7 @@ const {
 
 const submitError = ref(null);
 
-const parkingZoneId = computed(() => user.value?.parking_zone_owned?.id ?? null);
+const parkingZoneId = computed(() => selectedZoneId.value);
 
 const submit = async () => {
   submitError.value = null;

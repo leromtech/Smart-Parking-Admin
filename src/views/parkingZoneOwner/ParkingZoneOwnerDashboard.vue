@@ -58,7 +58,6 @@
 
 <script setup>
 import { onMounted, onBeforeUnmount, ref, watch, computed } from "vue";
-import useAuth from "../../scripts/auth";
 import ParkingRecordChart from "../../components/OwnerDashboard/ParkingRecordChart.vue";
 import TotalVehicleMonthChart from "../../components/OwnerDashboard/TotalVehicleMonthChart.vue";
 import { useParkingZone } from "../../scripts/parkingZone";
@@ -69,7 +68,6 @@ import useFloors from "../../scripts/floors";
 import StatCard from "../../components/common/StatCard.vue";
 import PageHeader from "../../components/common/PageHeader.vue";
 
-const { user } = useAuth();
 const { parking_zone, getParkingZone } = useParkingZone();
 const { floors, getFloors } = useFloors();
 const availability = ref(0);
@@ -81,7 +79,7 @@ const vehicleRecords = ref(null);
 const hasRun = ref(false);
 
 const parkingZoneName = computed(() => {
-  return user.value?.parking_zone_owned?.name || parking_zone.value?.name || "Parking Zone Dashboard";
+  return parking_zone.value?.name || "Parking Zone Dashboard";
 });
 
 const occupiedSpace = computed(() => {

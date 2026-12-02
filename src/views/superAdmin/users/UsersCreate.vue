@@ -52,6 +52,18 @@
           v-model="form.parkingZone"></Select>
       </div>
 
+      <div v-if="form.role === 'owner' && form.id" class="flex flex-col w-full gap-2 mt-8">
+        <label for="razorpay_account_id" class="font-semibold">RAZORPAY LINKED ACCOUNT ID (OPTIONAL)</label>
+        <InputText
+          id="razorpay_account_id"
+          type="text"
+          name="razorpay_account_id"
+          placeholder="acc_XXXXXXXXXXXXXX"
+          class="p-3 border-2 w-[400px] rounded-md bg-neutral-100"
+          v-model="form.razorpayAccountId" />
+        <small class="text-surface-500">Leave empty to clear the linked account.</small>
+      </div>
+
       <div class="flex flex-col w-full gap-2 mt-8">
         <label for="subscription_limit" class="font-semibold">SUBSCRIPTION LIMIT</label>
         <InputText
@@ -103,7 +115,7 @@ import api from "../../../boot/api";
 import { fetchAllParkingZones } from "../../../scripts/admin";
 import useUsers from "../../../scripts/admin/users";
 import { primaryRole } from "../../../scripts/roles";
-import { Select, useToast } from "primevue";
+import { InputText, Select, useToast } from "primevue";
 const message = ref();
 const { getUsers, editItem } = useUsers();
 
@@ -120,6 +132,7 @@ const form = ref({
   subscriptionLimit: null,
   contractStartDate: null,
   contractEndDate: null,
+  razorpayAccountId: "",
 });
 
 const parkingZones = ref([]);
@@ -141,6 +154,7 @@ const reset = () => {
   form.value.subscriptionLimit = null;
   form.value.contractStartDate = null;
   form.value.contractEndDate = null;
+  form.value.razorpayAccountId = "";
 };
 
 const toDateInput = (date) => {
@@ -182,6 +196,20 @@ const submit = async () => {
       fd.append("parking_zone_id", form.value.parkingZone);
     }
     await api.post(`/users/${form.value.id ?? ""}`, fd);
+    if (!create && form.value.role === "owner") {
+      const razorpayAccountId = form.value.razorpayAccountId?.trim() || null;
+      if (razorpayAccountId !== (editItem.value?.razorpay_account_id ?? null)) {
+        try {
+          await api.put(`/owners/${form.value.id}/route-account`, { razorpay_account_id: razorpayAccountId });
+        } catch (routeError) {
+          message.value = routeError.response?.data?.message ?? "Failed to save the Razorpay linked account id";
+          toast.add({ severity: "error", closable: true, summary: "Error", detail: message.value, life: 4000 });
+          await getUsers();
+          emit("error");
+          return;
+        }
+      }
+    }
     reset();
     await getUsers();
     toast.add({
@@ -257,6 +285,7 @@ onMounted(async () => {
     form.value.subscriptionLimit = editItem.value.subscription_limit ?? null;
     form.value.contractStartDate = parseDate(editItem.value.contract_start_date);
     form.value.contractEndDate = parseDate(editItem.value.contract_end_date);
+    form.value.razorpayAccountId = editItem.value.razorpay_account_id ?? "";
   }
 });
 </script>

@@ -56,9 +56,14 @@ const routes = [
         component: () => import("../views/superAdmin/BookingsView.vue"),
       },
       {
-        name: "Admin Settlement",
-        path: "settlement",
-        component: () => import("../views/superAdmin/SettlementView.vue"),
+        name: "Admin Payouts",
+        path: "payouts",
+        component: () => import("../views/payouts/PayoutsView.vue"),
+      },
+      {
+        name: "Admin Payout Transfers",
+        path: "payout-transfers",
+        component: () => import("../views/payouts/OwnerTransfersView.vue"),
       },
       {
         name: "Admin Comission Rate",
@@ -107,6 +112,16 @@ const routes = [
         path: "rates",
         component: () =>
           import("../views/parkingZoneOwner/rates/RatesView.vue"),
+      },
+      {
+        name: "Parking Zone Payouts",
+        path: "payouts",
+        component: () => import("../views/payouts/PayoutsView.vue"),
+      },
+      {
+        name: "Parking Zone Payout Transfers",
+        path: "payout-transfers",
+        component: () => import("../views/payouts/OwnerTransfersView.vue"),
       },
       {
         name: "Parking Zone Earnings",

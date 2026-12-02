@@ -1,15 +1,57 @@
 <template>
-  <AdminLayout :title="parking_zone?.name || 'Parking Zone'" subtitle="Owner Admin Panel" :menuItems="menuItems" @logout="logout" />
+  <AdminLayout
+    :title="parking_zone?.name || 'Parking Zone'"
+    subtitle="Owner Admin Panel"
+    :menuItems="menuItems"
+    :viewKey="selectedZoneId"
+    @logout="logout"
+  >
+    <template #toolbar>
+      <div v-if="ownedZones.length > 1" class="flex items-center justify-end gap-2 mb-4">
+        <label for="zone-switcher" class="text-sm text-surface-600">Parking zone</label>
+        <Select
+          inputId="zone-switcher"
+          :modelValue="selectedZoneId"
+          :options="ownedZones"
+          optionLabel="name"
+          optionValue="id"
+          class="w-64"
+          @update:modelValue="switchZone"
+        />
+      </div>
+    </template>
+  </AdminLayout>
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
+import { useToast } from "primevue/usetoast";
 import AdminLayout from "./AdminLayout.vue";
 import useAuth from "../../scripts/auth";
 import { useParkingZone } from "../../scripts/parkingZone";
 
-const { parking_zone } = useParkingZone();
+const { parking_zone, ownedZones, selectedZoneId, selectZone, getParkingZone } = useParkingZone();
 const { logout } = useAuth();
+const toast = useToast();
+
+const switchZone = async (id) => {
+  try {
+    await selectZone(id);
+  } catch (error) {
+    toast.add({
+      severity: "error",
+      summary: "Error",
+      detail: error.response?.data?.message || "Failed to switch parking zone",
+      life: 3000,
+    });
+  }
+};
+
+onMounted(async () => {
+  if (!parking_zone.value?.id) {
+    await getParkingZone();
+  }
+});
 
 const menuItems = ref([
   {
@@ -59,6 +101,16 @@ const menuItems = ref([
         label: "Earnings Report",
         route: "/parking-zone/earnings",
         icon: "pi pi-chart-line",
+      },
+      {
+        label: "Payouts",
+        route: "/parking-zone/payouts",
+        icon: "pi pi-money-bill",
+      },
+      {
+        label: "Payout Transfers",
+        route: "/parking-zone/payout-transfers",
+        icon: "pi pi-send",
       },
       {
         label: "Closed Days",
