@@ -4,7 +4,7 @@
             <div class="flex flex-col gap-1 w-full">
                 <span class="font-semibold text-lg">Parking Zone Commission Rates</span>
                 <span class="text-sm text-gray-500 font-normal">
-                    Set the commission percentage for each parking zone. This rate applies to earnings and settlements for that zone.
+                    Set the commission percentage for each parking zone. This rate applies to earnings and payouts for that zone.
                 </span>
             </div>
         </template>

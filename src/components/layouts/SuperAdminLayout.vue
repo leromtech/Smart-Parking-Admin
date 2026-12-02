@@ -56,9 +56,14 @@ const menuItems = ref([
     icon: "pi pi-calendar",
   },
   {
-    label: "Settlement",
-    route: "/admin/settlement",
+    label: "Payouts",
+    route: "/admin/payouts",
     icon: "pi pi-money-bill",
+  },
+  {
+    label: "Payout Transfers",
+    route: "/admin/payout-transfers",
+    icon: "pi pi-send",
   },
   {
     label: "Settings",
