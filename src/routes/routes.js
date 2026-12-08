@@ -164,6 +164,12 @@ const routes = [
           import("../views/parkingZoneOwner/DriverInstructionsView.vue"),
       },
       {
+        name: "Parking Zone Overcapacity",
+        path: "overcapacity",
+        component: () =>
+          import("../views/parkingZoneOwner/OvercapacityView.vue"),
+      },
+      {
         name: "Parking Zone Long Parking Alert",
         path: "long-parking-alert",
         component: () =>
