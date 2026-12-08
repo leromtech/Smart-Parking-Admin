@@ -133,6 +133,11 @@ const menuItems = ref([
         icon: "pi pi-bell",
       },
       {
+        label: "Overcapacity",
+        route: "/parking-zone/overcapacity",
+        icon: "pi pi-unlock",
+      },
+      {
         label: "Long Parking Alert",
         route: "/parking-zone/long-parking-alert",
         icon: "pi pi-clock",
